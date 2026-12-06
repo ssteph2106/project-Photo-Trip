@@ -1,0 +1,121 @@
+.weather-card {
+  width: 100%;
+  max-width: 760px;
+  margin: 40px auto;
+  padding: 32px;
+  border: 1px solid #e8e3d9;
+  border-radius: 16px;
+  background-color: #fdfcf8;
+  box-shadow: 0 10px 30px rgb(48 72 61 / 7%);
+}
+
+.weather-card__location {
+  margin-bottom: 24px;
+}
+
+.weather-card__city {
+  margin: 0;
+  color: #30483d;
+  font-size: clamp(26px, 4vw, 34px);
+  font-weight: 600;
+}
+
+.weather-card__country {
+  margin: 8px 0 0;
+  color: #81877e;
+  font-size: 14px;
+}
+
+.weather-card__main {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 28px 0;
+  border-top: 1px solid #e8e3d9;
+  border-bottom: 1px solid #e8e3d9;
+}
+
+.weather-card__icon {
+  font-size: 76px;
+}
+
+.weather-card__temperature {
+  margin: 0;
+  color: #30483d;
+  font-size: clamp(48px, 7vw, 64px);
+  font-weight: 500;
+  line-height: 1;
+}
+
+.weather-card__description {
+  margin: 12px 0 0;
+  color: #667b60;
+  font-size: 16px;
+  text-transform: capitalize;
+}
+
+.weather-card__details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 40px;
+  margin-top: 24px;
+  color: #81877e;
+  font-size: 14px;
+}
+
+.weather-card__details p {
+  margin: 0;
+}
+
+.weather-card__details strong {
+  color: #30483d;
+  font-weight: 600;
+}
+
+.weather-card__favorite-button {
+  display: block;
+  margin: 28px 0 0 auto;
+  padding: 12px 22px;
+  border: 1px solid #667b60;
+  border-radius: 30px;
+  background-color: transparent;
+  color: #30483d;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.weather-card__favorite-button:hover {
+  background-color: #30483d;
+  color: #ffffff;
+}
+
+.weather-card__favorite-button:focus-visible {
+  outline: 2px solid #667b60;
+  outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .weather-card {
+    padding: 22px;
+  }
+
+  .weather-card__main {
+    gap: 18px;
+  }
+
+  .weather-card__icon {
+    font-size: 56px;
+  }
+
+  .weather-card__details {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .weather-card__favorite-button {
+    width: 100%;
+  }
+}
+

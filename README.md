@@ -1,23 +1,23 @@
-# project-Photo-Trip
+# PhotoTrip
 
-# PhotoTrip 🌿📸
-
-Aplicación web para fotógrafos y viajeros que desean explorar nuevos destinos y consultar las condiciones meteorológicas antes de planificar sus próximas aventuras.
+Aplicación web para viajeros y amantes de la fotografía que desean descubrir nuevos destinos y consultar las condiciones meteorológicas antes de planear su próxima aventura.
 
 ## Descripción
 
-PhotoTrip permite buscar ciudades y consultar información meteorológica para ayudar a los usuarios a planificar sus viajes y experiencias fotográficas.
+PhotoTrip permite buscar ciudades, consultar el clima actual y revisar el pronóstico de los próximos siete días. También permite guardar destinos favoritos para acceder a ellos posteriormente.
 
-El proyecto busca ofrecer una experiencia visual inspirada en la aventura, la naturaleza y la exploración, con una interfaz intuitiva y adaptable a distintos dispositivos.
+El proyecto combina información meteorológica con una experiencia visual inspirada en la naturaleza, los viajes y la fotografía.
 
-## Funcionalidades previstas
+## Funcionalidades
 
-- Búsqueda de destinos por nombre de ciudad.
-- Consulta de temperatura y condiciones meteorológicas.
-- Visualización del pronóstico de los próximos días.
-- Estados de carga, error y ausencia de resultados.
-- Diseño responsive.
-- Guardado de destinos favoritos (funcionalidad adicional, sujeta al tiempo disponible).
+- **Búsqueda de destinos:** encuentra ciudades por su nombre.
+- **Clima actual:** consulta la temperatura y las condiciones meteorológicas.
+- **Pronóstico:** visualiza el pronóstico de los próximos siete días.
+- **Destinos favoritos:** guarda y elimina ciudades favoritas.
+- **Persistencia local:** los destinos favoritos se conservan mediante `localStorage`.
+- **Estados de interfaz:** indicadores de carga, mensajes de error y resultados de búsqueda.
+- **Diseño responsive:** interfaz adaptable a diferentes tamaños de pantalla.
+- **Navegación:** páginas principales y «Sobre la autora».
 
 ## Tecnologías
 
@@ -27,20 +27,64 @@ El proyecto busca ofrecer una experiencia visual inspirada en la aventura, la na
 - CSS
 - React Router DOM
 - Fetch API
+- LocalStorage
 - Open-Meteo API
-- LocalStorage (para favoritos, si se implementan)
 
-## API
+## API meteorológica
 
-Los datos meteorológicos se obtendrán mediante [Open-Meteo](https://open-meteo.com/).
+PhotoTrip utiliza los servicios de [Open-Meteo](https://open-meteo.com/) para obtener información geográfica y meteorológica:
+
+- **Geocoding API:** búsqueda de ciudades y obtención de coordenadas.
+- **Weather Forecast API:** consulta del clima actual y pronóstico.
+
+Documentación: [Open-Meteo API Docs](https://open-meteo.com/en/docs).
+
+Weather data by Open-Meteo.com
 
 ## Instalación y ejecución
 
-*Instrucciones pendientes de completar durante la configuración del proyecto.*
+1. Clona el repositorio:
+
+   ```bash
+   git clone https://github.com/ssteph2106/project-Photo-Trip.git
+   ```
+
+2. Accede al directorio del proyecto:
+
+   ```bash
+   cd project-Photo-Trip
+   ```
+
+3. Instala las dependencias:
+
+   ```bash
+   npm install
+   ```
+
+4. Inicia el servidor de desarrollo:
+
+   ```bash
+   npm run dev
+   ```
+
+5. Abre en tu navegador la dirección local que proporciona Vite.
+
+## Scripts disponibles
+
+```bash
+npm run dev      # Inicia el servidor de desarrollo
+npm run build    # Genera la versión de producción
+npm run lint     # Ejecuta el análisis estático del código
+npm run preview  # Previsualiza la versión de producción
+```
 
 ## Despliegue
 
-*Enlace pendiente.*
+[Agregar aquí el enlace de la aplicación desplegada].
+
+## Repositorio
+
+[PhotoTrip en GitHub](https://github.com/ssteph2106/project-Photo-Trip)
 
 ## Autora
 
