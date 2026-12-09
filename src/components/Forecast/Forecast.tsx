@@ -1,4 +1,5 @@
 import type { ForecastDayData } from '../../types/weather'
+import WeatherIcon from '../WeatherIcon/WeatherIcon'
 import '../../styles/Forecast.css'
 
 interface ForecastProps {
@@ -27,9 +28,9 @@ function Forecast({ days }: ForecastProps) {
               {formatDate(day.date)}
             </h3>
 
-            <span className="forecast__icon" aria-hidden="true">
-              {day.weatherIcon}
-            </span>
+            <div className="forecast__icon">
+              <WeatherIcon icon={day.weatherIcon} size={38} />
+            </div>
 
             <p className="forecast__description">
               {day.weatherDescription}

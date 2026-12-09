@@ -1,4 +1,3 @@
-
 .forecast {
   width: 100%;
   margin: 48px auto 40px;
@@ -43,9 +42,10 @@
 }
 
 .forecast__icon {
-  display: block;
+  display: flex;
+  justify-content: center;
   margin-bottom: 14px;
-  font-size: 38px;
+  color: #667b60;
 }
 
 .forecast__description {

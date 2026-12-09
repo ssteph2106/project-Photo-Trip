@@ -36,7 +36,10 @@
 }
 
 .weather-card__icon {
-  font-size: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #667b60;
 }
 
 .weather-card__temperature {
@@ -105,9 +108,10 @@
     gap: 18px;
   }
 
-  .weather-card__icon {
-    font-size: 56px;
-  }
+ .weather-card__icon svg {
+  width: 56px;
+  height: 56px;
+}
 
   .weather-card__details {
     flex-direction: column;
