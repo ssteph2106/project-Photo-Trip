@@ -80,11 +80,11 @@ npm run preview  # Previsualiza la versión de producción
 
 ## Despliegue
 
-[Agregar aquí el enlace de la aplicación desplegada].
+https://project-photo-trip.vercel.app
 
 ## Repositorio
 
-[PhotoTrip en GitHub](https://github.com/ssteph2106/project-Photo-Trip)
+PhotoTrip en GitHub https://github.com/ssteph2106/project-Photo-Trip
 
 ## Autora
 

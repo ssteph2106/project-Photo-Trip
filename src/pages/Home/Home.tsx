@@ -1,168 +1,202 @@
-import { useState } from 'react'
-import { searchCity } from '../../utils/geocoding'
-import { getWeather } from '../../utils/weather'
-import { getWeatherInfo } from '../../utils/weatherInfo'
-import type { LocationResult } from '../../types/location'
-import type { WeatherCardData, ForecastDayData } from '../../types/weather'
-import WeatherCard from '../../components/WeatherCard/WeatherCard'
-import Forecast from '../../components/Forecast/Forecast'
-import type { FavoriteDestination } from '../../types/favorite'
-import { getFavorites, saveFavorites } from '../../utils/favorites'
-import Favorites from '../../components/Favorites/Favorites'
-import '../../styles/Home.css'
+import { useRef, useState } from 'react';
+import { searchCity } from "../../utils/geocoding";
+import { getWeather } from "../../utils/weather";
+import { getWeatherInfo } from "../../utils/weatherInfo";
+import type { LocationResult } from "../../types/location";
+import type { WeatherCardData, ForecastDayData } from "../../types/weather";
+import WeatherCard from "../../components/WeatherCard/WeatherCard";
+import Forecast from "../../components/Forecast/Forecast";
+import type { FavoriteDestination } from "../../types/favorite";
+import { getFavorites, saveFavorites } from "../../utils/favorites";
+import Favorites from "../../components/Favorites/Favorites";
+import "../../styles/Home.css";
 
 function Home() {
-  const [city, setCity] = useState('')
-  const [locations, setLocations] = useState<LocationResult[]>([])
-  const [weather, setWeather] = useState<WeatherCardData | null>(null)
-  const [forecast, setForecast] = useState<ForecastDayData[]>([])
+const searchRequestIdRef = useRef(0);
+const weatherRequestIdRef = useRef(0);
 
-  const [isLoading, setIsLoading] = useState(false)
-  const [isWeatherLoading, setIsWeatherLoading] = useState(false)
+  const [city, setCity] = useState("");
+  const [locations, setLocations] = useState<LocationResult[]>([]);
+  const [weather, setWeather] = useState<WeatherCardData | null>(null);
+  const [forecast, setForecast] = useState<ForecastDayData[]>([]);
 
-  const [error, setError] = useState('')
-  const [weatherError, setWeatherError] = useState('')
+  const [isLoading, setIsLoading] = useState(false);
+  const [isWeatherLoading, setIsWeatherLoading] = useState(false);
 
-  const [favorites, setFavorites] = useState<FavoriteDestination[]>(getFavorites)
-  const [selectedLocation, setSelectedLocation] =
-  useState<LocationResult | FavoriteDestination | null>(null)
+  const [error, setError] = useState("");
+  const [weatherError, setWeatherError] = useState("");
 
-  const [hasSearched, setHasSearched] = useState(false)
+  const [favorites, setFavorites] =
+    useState<FavoriteDestination[]>(getFavorites);
+  const [selectedLocation, setSelectedLocation] = useState<
+    LocationResult | FavoriteDestination | null
+  >(null);
 
-  const handleSearch = async () => {
-    setSelectedLocation(null)
-    setHasSearched(true)
-    setIsLoading(true)
-    setError('')
-    setWeather(null)
-    setForecast([])
-    setWeatherError('')
-    setLocations([])
+  const [hasSearched, setHasSearched] = useState(false);
 
-    try {
-      const data = await searchCity(city)
-      setLocations(data.results ?? [])
-    } catch {
-      setError('No pudimos realizar la búsqueda. Inténtalo nuevamente.')
-    } finally {
-      setIsLoading(false)
+  
+const handleSearch = async () => {
+  const requestId = ++searchRequestIdRef.current;
+  ++weatherRequestIdRef.current;
+
+  const searchTerm = city.trim();
+
+if (searchTerm.length < 2) {
+  setError('Escribe al menos 2 caracteres para buscar una ciudad.');
+  setHasSearched(false);
+  setLocations([]);
+  setIsLoading(false);
+  return;
+}
+
+  setSelectedLocation(null);
+  setHasSearched(true);
+  setIsLoading(true);
+  setIsWeatherLoading(false);
+  setError("");
+  setWeather(null);
+  setForecast([]);
+  setWeatherError("");
+  setLocations([]);
+
+  try {
+    const data = await searchCity(searchTerm);
+
+    if (requestId !== searchRequestIdRef.current) return;
+
+    setLocations(data.results ?? []);
+  } catch {
+    if (requestId !== searchRequestIdRef.current) return;
+
+    setError("No pudimos realizar la búsqueda. Inténtalo nuevamente.");
+  } finally {
+    if (requestId === searchRequestIdRef.current) {
+      setIsLoading(false);
     }
   }
+};
 
-  const handleSelectLocation = async (location: LocationResult | FavoriteDestination) => {
-    setSelectedLocation(location)
-    setHasSearched(false)
-    setIsWeatherLoading(true)
-    setWeather(null)
-    setForecast([])
-    setWeatherError('')
-    setLocations([])
+  
+const handleSelectLocation = async (
+  location: LocationResult | FavoriteDestination,
+) => {
 
-    try {
-      const data = await getWeather(
-        location.latitude,
-        location.longitude,
-      )
+  ++searchRequestIdRef.current;
+  setIsLoading(false);
 
-      const weatherInfo = getWeatherInfo(data.current.weather_code)
+  const requestId = ++weatherRequestIdRef.current;
 
-      const weatherData: WeatherCardData = {
-        city: location.name,
-        country: location.country,
-        temperature: data.current.temperature_2m,
-        apparentTemperature: data.current.apparent_temperature,
-        windSpeed: data.current.wind_speed_10m,
-        weatherDescription: weatherInfo.description,
-        weatherIcon: weatherInfo.icon,
-      }
+  setSelectedLocation(location);
+  setHasSearched(false);
+  setIsWeatherLoading(true);
+  setWeather(null);
+  setForecast([]);
+  setWeatherError("");
+  setError("");
+  setLocations([]);
 
-      setWeather(weatherData)
+  try {
+    const data = await getWeather(location.latitude, location.longitude);
+
+    if (requestId !== weatherRequestIdRef.current) return;
+
+    const weatherInfo = getWeatherInfo(data.current.weather_code);
+
+    const weatherData: WeatherCardData = {
+      city: location.name,
+      country: location.country,
+      temperature: data.current.temperature_2m,
+      apparentTemperature: data.current.apparent_temperature,
+      windSpeed: data.current.wind_speed_10m,
+      weatherDescription: weatherInfo.description,
+      weatherIcon: weatherInfo.icon,
+    };
+
+    setWeather(weatherData);
+
     const forecastData: ForecastDayData[] = data.daily.time.map(
       (date, index) => {
-      const dailyInfo = getWeatherInfo(data.daily.weather_code[index])
+        const dailyInfo = getWeatherInfo(data.daily.weather_code[index]);
 
-    return {
-      date,
-      temperatureMax: data.daily.temperature_2m_max[index],
-      temperatureMin: data.daily.temperature_2m_min[index],
-      windSpeed: data.daily.wind_speed_10m_max[index],
-      weatherDescription: dailyInfo.description,
-      weatherIcon: dailyInfo.icon,
-    }
-  },
-)
+        return {
+          date,
+          temperatureMax: data.daily.temperature_2m_max[index],
+          temperatureMin: data.daily.temperature_2m_min[index],
+          windSpeed: data.daily.wind_speed_10m_max[index],
+          weatherDescription: dailyInfo.description,
+          weatherIcon: dailyInfo.icon,
+        };
+      },
+    );
 
-setForecast(forecastData)
-      
-    } catch {
-      setWeatherError('No pudimos obtener el clima de esta ciudad.')
-    } finally {
-      setIsWeatherLoading(false)
+    setForecast(forecastData);
+  } catch {
+    if (requestId !== weatherRequestIdRef.current) return;
+
+    setWeatherError("No pudimos obtener el clima de esta ciudad.");
+  } finally {
+    if (requestId === weatherRequestIdRef.current) {
+      setIsWeatherLoading(false);
     }
   }
+};
 
   const handleToggleFavorite = () => {
-  if (!selectedLocation) return
+    if (!selectedLocation) return;
 
-  const isAlreadyFavorite = favorites.some(
-    (favorite) => favorite.id === selectedLocation.id,
-  )
+    const isAlreadyFavorite = favorites.some(
+      (favorite) => favorite.id === selectedLocation.id,
+    );
 
-  let updatedFavorites: FavoriteDestination[]
+    let updatedFavorites: FavoriteDestination[];
 
-  if (isAlreadyFavorite) {
-    updatedFavorites = favorites.filter(
-      (favorite) => favorite.id !== selectedLocation.id,
-    )
-  } else {
-    const newFavorite: FavoriteDestination = {
-      id: selectedLocation.id,
-      name: selectedLocation.name,
-      latitude: selectedLocation.latitude,
-      longitude: selectedLocation.longitude,
-      country: selectedLocation.country,
-      timezone: selectedLocation.timezone,
-      admin1: selectedLocation.admin1,
+    if (isAlreadyFavorite) {
+      updatedFavorites = favorites.filter(
+        (favorite) => favorite.id !== selectedLocation.id,
+      );
+    } else {
+      const newFavorite: FavoriteDestination = {
+        id: selectedLocation.id,
+        name: selectedLocation.name,
+        latitude: selectedLocation.latitude,
+        longitude: selectedLocation.longitude,
+        country: selectedLocation.country,
+        timezone: selectedLocation.timezone,
+        admin1: selectedLocation.admin1,
+      };
+
+      updatedFavorites = [...favorites, newFavorite];
     }
 
-    updatedFavorites = [...favorites, newFavorite]
-  }
+    setFavorites(updatedFavorites);
+    saveFavorites(updatedFavorites);
+  };
 
-  setFavorites(updatedFavorites)
-  saveFavorites(updatedFavorites)
-}
+  const handleRemoveFavorite = (id: number) => {
+    const updatedFavorites = favorites.filter((favorite) => favorite.id !== id);
 
-const handleRemoveFavorite = (id: number) => {
-  const updatedFavorites = favorites.filter(
-    (favorite) => favorite.id !== id,
-  )
-
-  setFavorites(updatedFavorites)
-  saveFavorites(updatedFavorites)
-}
+    setFavorites(updatedFavorites);
+    saveFavorites(updatedFavorites);
+  };
 
   return (
     <main className="home">
       <section className="hero">
         <div className="hero__content">
-          <span className="hero__eyebrow">
-            EXPLORA · DESCUBRE · CAPTURA
-          </span>
+          <span className="hero__eyebrow">EXPLORA · DESCUBRE · CAPTURA</span>
 
-          <h1 className="hero__title">
-            Descubre tu próximo destino
-          </h1>
+          <h1 className="hero__title">Descubre tu próximo destino</h1>
 
           <p className="hero__description">
-            Encuentra nuevos lugares y consulta el clima
-            para planear tu próxima aventura fotográfica.
+            Encuentra nuevos lugares y consulta el clima para planear tu próxima
+            aventura fotográfica.
           </p>
 
           <form
             className="hero__search"
             onSubmit={(event) => {
-              event.preventDefault()
-              void handleSearch()
+              event.preventDefault();
+              void handleSearch();
             }}
           >
             <label className="hero__label" htmlFor="destination">
@@ -185,7 +219,7 @@ const handleRemoveFavorite = (id: number) => {
                 type="submit"
                 disabled={isLoading}
               >
-                {isLoading ? 'Buscando...' : 'Buscar destino'}
+                {isLoading ? "Buscando..." : "Buscar destino"}
               </button>
             </div>
           </form>
@@ -196,8 +230,8 @@ const handleRemoveFavorite = (id: number) => {
             {error && <p className="hero__error">{error}</p>}
 
             {hasSearched && !isLoading && !error && locations.length === 0 && (
-             <p>No encontramos resultados. Intenta con otra ciudad.</p>
-              )}
+              <p>No encontramos resultados. Intenta con otra ciudad.</p>
+            )}
 
             {locations.length > 0 && (
               <section className="hero__results">
@@ -225,9 +259,9 @@ const handleRemoveFavorite = (id: number) => {
       </section>
 
       <Favorites
-    favorites={favorites}
-    onSelect={(favorite) => void handleSelectLocation(favorite)}
-    onRemove={handleRemoveFavorite}
+        favorites={favorites}
+        onSelect={(favorite) => void handleSelectLocation(favorite)}
+        onRemove={handleRemoveFavorite}
       />
 
       {isWeatherLoading && (
@@ -243,19 +277,17 @@ const handleRemoveFavorite = (id: number) => {
       )}
 
       {weather && selectedLocation && (
-  <WeatherCard
-    weather={weather}
-    isFavorite={favorites.some(
-      (favorite) => favorite.id === selectedLocation.id,
-    )}
-    onToggleFavorite={handleToggleFavorite}
-  />
-)}
+        <WeatherCard
+          weather={weather}
+          isFavorite={favorites.some(
+            (favorite) => favorite.id === selectedLocation.id,
+          )}
+          onToggleFavorite={handleToggleFavorite}
+        />
+      )}
       {forecast.length > 0 && <Forecast days={forecast} />}
     </main>
-  )
+  );
 }
 
-export default Home
-
-
+export default Home;

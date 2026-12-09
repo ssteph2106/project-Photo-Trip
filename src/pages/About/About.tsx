@@ -1,5 +1,5 @@
 import '../../styles/About.css'
-import authorPhoto from '../../assets/images/me.jpeg'
+import authorPhoto from '../../assets/images/me.webp'
 
 function About() {
   return (

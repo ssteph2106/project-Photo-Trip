@@ -24,7 +24,7 @@ function Header() {
             isActive ? 'header__link active' : 'header__link'
           }
         >
-          Sobre el autor
+          Sobre la autora
         </NavLink>
       </nav>
     </header>

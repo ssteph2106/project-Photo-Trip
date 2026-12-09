@@ -1,4 +1,5 @@
 import type { WeatherCardData } from '../../types/weather'
+import WeatherIcon from '../WeatherIcon/WeatherIcon'
 import '../../styles/WeatherCard.css'
 
 interface WeatherCardProps {
@@ -20,9 +21,9 @@ function WeatherCard({
       </div>
 
       <div className="weather-card__main">
-        <span className="weather-card__icon" aria-hidden="true">
-          {weather.weatherIcon}
-        </span>
+        <div className="weather-card__icon">
+          <WeatherIcon icon={weather.weatherIcon} size={76} />
+      </div>
 
         <div>
           <p className="weather-card__temperature">

@@ -1,9 +1,9 @@
 import type { FavoriteDestination } from '../../types/favorite'
 
-import mountainImage from '../../assets/images/destinations/mountains.jpg'
-import forestImage from '../../assets/images/destinations/forest.jpg'
-import coastImage from '../../assets/images/destinations/coast.jpg'
-import desertImage from '../../assets/images/destinations/desert.jpg'
+import mountainImage from '../../assets/images/destinations/mountains.webp'
+import forestImage from '../../assets/images/destinations/forest.webp'
+import coastImage from '../../assets/images/destinations/coast.webp'
+import desertImage from '../../assets/images/destinations/desert.webp'
 
 import '../../styles/Favorites.css'
 
