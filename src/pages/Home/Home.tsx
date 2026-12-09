@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from 'react';
 import { searchCity } from "../../utils/geocoding";
 import { getWeather } from "../../utils/weather";
 import { getWeatherInfo } from "../../utils/weatherInfo";
@@ -12,6 +12,9 @@ import Favorites from "../../components/Favorites/Favorites";
 import "../../styles/Home.css";
 
 function Home() {
+const searchRequestIdRef = useRef(0);
+const weatherRequestIdRef = useRef(0);
+
   const [city, setCity] = useState("");
   const [locations, setLocations] = useState<LocationResult[]>([]);
   const [weather, setWeather] = useState<WeatherCardData | null>(null);
@@ -31,75 +34,103 @@ function Home() {
 
   const [hasSearched, setHasSearched] = useState(false);
 
-  const handleSearch = async () => {
-    setSelectedLocation(null);
-    setHasSearched(true);
-    setIsLoading(true);
-    setError("");
-    setWeather(null);
-    setForecast([]);
-    setWeatherError("");
-    setLocations([]);
+  
+const handleSearch = async () => {
+  const requestId = ++searchRequestIdRef.current;
 
-    try {
-      const data = await searchCity(city);
-      setLocations(data.results ?? []);
-    } catch {
-      setError("No pudimos realizar la búsqueda. Inténtalo nuevamente.");
-    } finally {
+  ++weatherRequestIdRef.current;
+
+  setSelectedLocation(null);
+  setHasSearched(true);
+  setIsLoading(true);
+  setIsWeatherLoading(false);
+  setError("");
+  setWeather(null);
+  setForecast([]);
+  setWeatherError("");
+  setLocations([]);
+
+  try {
+    const data = await searchCity(city);
+
+    if (requestId !== searchRequestIdRef.current) return;
+
+    setLocations(data.results ?? []);
+  } catch {
+    if (requestId !== searchRequestIdRef.current) return;
+
+    setError("No pudimos realizar la búsqueda. Inténtalo nuevamente.");
+  } finally {
+    if (requestId === searchRequestIdRef.current) {
       setIsLoading(false);
     }
-  };
+  }
+};
 
-  const handleSelectLocation = async (
-    location: LocationResult | FavoriteDestination,
-  ) => {
-    setSelectedLocation(location);
-    setHasSearched(false);
-    setIsWeatherLoading(true);
-    setWeather(null);
-    setForecast([]);
-    setWeatherError("");
-    setLocations([]);
+  
+const handleSelectLocation = async (
+  location: LocationResult | FavoriteDestination,
+) => {
 
-    try {
-      const data = await getWeather(location.latitude, location.longitude);
+  ++searchRequestIdRef.current;
+  setIsLoading(false);
 
-      const weatherInfo = getWeatherInfo(data.current.weather_code);
+  const requestId = ++weatherRequestIdRef.current;
 
-      const weatherData: WeatherCardData = {
-        city: location.name,
-        country: location.country,
-        temperature: data.current.temperature_2m,
-        apparentTemperature: data.current.apparent_temperature,
-        windSpeed: data.current.wind_speed_10m,
-        weatherDescription: weatherInfo.description,
-        weatherIcon: weatherInfo.icon,
-      };
+  setSelectedLocation(location);
+  setHasSearched(false);
+  setIsWeatherLoading(true);
+  setWeather(null);
+  setForecast([]);
+  setWeatherError("");
+  setError("");
+  setLocations([]);
 
-      setWeather(weatherData);
-      const forecastData: ForecastDayData[] = data.daily.time.map(
-        (date, index) => {
-          const dailyInfo = getWeatherInfo(data.daily.weather_code[index]);
+  try {
+    const data = await getWeather(location.latitude, location.longitude);
 
-          return {
-            date,
-            temperatureMax: data.daily.temperature_2m_max[index],
-            temperatureMin: data.daily.temperature_2m_min[index],
-            windSpeed: data.daily.wind_speed_10m_max[index],
-            weatherDescription: dailyInfo.description,
-            weatherIcon: dailyInfo.icon,
-          };
-        },
-      );
+    if (requestId !== weatherRequestIdRef.current) return;
 
-      setForecast(forecastData);
-    } catch {
-      setWeatherError("No pudimos obtener el clima de esta ciudad.");
-    } finally {
+    const weatherInfo = getWeatherInfo(data.current.weather_code);
+
+    const weatherData: WeatherCardData = {
+      city: location.name,
+      country: location.country,
+      temperature: data.current.temperature_2m,
+      apparentTemperature: data.current.apparent_temperature,
+      windSpeed: data.current.wind_speed_10m,
+      weatherDescription: weatherInfo.description,
+      weatherIcon: weatherInfo.icon,
+    };
+
+    setWeather(weatherData);
+
+    const forecastData: ForecastDayData[] = data.daily.time.map(
+      (date, index) => {
+        const dailyInfo = getWeatherInfo(data.daily.weather_code[index]);
+
+        return {
+          date,
+          temperatureMax: data.daily.temperature_2m_max[index],
+          temperatureMin: data.daily.temperature_2m_min[index],
+          windSpeed: data.daily.wind_speed_10m_max[index],
+          weatherDescription: dailyInfo.description,
+          weatherIcon: dailyInfo.icon,
+        };
+      },
+    );
+
+    setForecast(forecastData);
+  } catch {
+    if (requestId !== weatherRequestIdRef.current) return;
+
+    setWeatherError("No pudimos obtener el clima de esta ciudad.");
+  } finally {
+    if (requestId === weatherRequestIdRef.current) {
       setIsWeatherLoading(false);
     }
-  };
+  }
+};
 
   const handleToggleFavorite = () => {
     if (!selectedLocation) return;
