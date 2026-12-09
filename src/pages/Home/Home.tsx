@@ -37,8 +37,17 @@ const weatherRequestIdRef = useRef(0);
   
 const handleSearch = async () => {
   const requestId = ++searchRequestIdRef.current;
-
   ++weatherRequestIdRef.current;
+
+  const searchTerm = city.trim();
+
+if (searchTerm.length < 2) {
+  setError('Escribe al menos 2 caracteres para buscar una ciudad.');
+  setHasSearched(false);
+  setLocations([]);
+  setIsLoading(false);
+  return;
+}
 
   setSelectedLocation(null);
   setHasSearched(true);
@@ -51,7 +60,7 @@ const handleSearch = async () => {
   setLocations([]);
 
   try {
-    const data = await searchCity(city);
+    const data = await searchCity(searchTerm);
 
     if (requestId !== searchRequestIdRef.current) return;
 
